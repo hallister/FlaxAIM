@@ -16,6 +16,9 @@
 
     <FlaxEnginePath Condition="'$(FlaxEnginePath)' == ''">$(FLAX_ENGINE_PATH)</FlaxEnginePath>
     <FlaxEnginePath Condition="'$(FlaxEnginePath)' == ''">C:\Program Files (x86)\Flax\Flax_master</FlaxEnginePath>
+    <!-- Flax.Build compiles with the newest .NET SDK it finds; pin it to the tests' runtime so a newer SDK on the machine
+         (the CI image's .NET 11) doesn't build a FlaxAIM.CSharp.dll these tests can't reference. -->
+    <FlaxDotnet Condition="'$(FlaxDotnet)' == ''">10</FlaxDotnet>
     <FlaxAIMProjectDir>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..'))</FlaxAIMProjectDir>
     <FlaxAIMBinaries>$(FlaxAIMProjectDir)\Binaries\FlaxAIMEditorTarget\Windows\x64\Development</FlaxAIMBinaries>
   </PropertyGroup>
@@ -39,7 +42,7 @@
   </ItemGroup>
 
   <Target Name="BuildFlaxAIM" BeforeTargets="ResolveAssemblyReferences" Condition="'$(SkipFlaxBuild)' != 'true'">
-    <Exec Command="&quot;$(FlaxEnginePath)\Binaries\Tools\Flax.Build.exe&quot; -build -mutex -workspace=&quot;$(FlaxAIMProjectDir)&quot; -arch=x64 -configuration=Development -platform=Windows -buildtargets=FlaxAIMEditorTarget"
+    <Exec Command="&quot;$(FlaxEnginePath)\Binaries\Tools\Flax.Build.exe&quot; -build -mutex -workspace=&quot;$(FlaxAIMProjectDir)&quot; -arch=x64 -configuration=Development -platform=Windows -buildtargets=FlaxAIMEditorTarget -dotnet=$(FlaxDotnet)"
           StandardOutputImportance="low" />
   </Target>
 

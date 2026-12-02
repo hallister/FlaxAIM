@@ -76,6 +76,7 @@ public class TriggerTests
     public void Chord_IsImplicit_OthersAreExplicit()
     {
         Assert.That(new TriggerChord().TriggerType, Is.EqualTo(TriggerType.Implicit));
+        Assert.That(new TriggerChordBlocker().TriggerType, Is.EqualTo(TriggerType.Implicit));
         Assert.That(new TriggerHold().TriggerType, Is.EqualTo(TriggerType.Explicit));
         Assert.That(new TriggerPressed().TriggerType, Is.EqualTo(TriggerType.Explicit));
     }
