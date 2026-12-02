@@ -340,6 +340,29 @@ public class EvaluationTests : InputTestBase
     }
 
     [Test]
+    public void ChordBlocker_StopsThePlainKeyWhileTheChordIsHeld()
+    {
+        var ctrl = Action("Ctrl");
+        var build = Action("Build");
+        var save = Action("Save");
+        // B builds and Ctrl+B saves; the blocker keeps B from building as well while Ctrl is held
+        Input.AddInputContext(Context("Gameplay",
+            Map(build, Key(KeyboardKeys.B, ChordBlocker(ctrl))),
+            Map(save, Key(KeyboardKeys.B, Chord(ctrl))),
+            Map(ctrl, Key(KeyboardKeys.Control))));
+
+        Devices.Press(KeyboardKeys.B);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.Triggered), "B alone builds");
+        Assert.That(Input.GetActionState(save), Is.EqualTo(S.None), "B alone doesn't save");
+
+        Devices.Press(KeyboardKeys.Control);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.None), "Blocked while Ctrl is held");
+        Assert.That(Input.GetActionState(save), Is.EqualTo(S.Triggered), "Ctrl+B saves");
+    }
+
+    [Test]
     public void DefaultActuationThreshold_AppliesToBindingsWithoutTriggers()
     {
         var accelerate = Action("Accelerate", InputActionType.Axis1D);

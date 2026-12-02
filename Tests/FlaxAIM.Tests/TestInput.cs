@@ -97,4 +97,6 @@ internal static class TestInput
     };
 
     public static TriggerChord Chord(InputAction chordAction) => new() { RuntimeChordAction = chordAction };
+
+    public static TriggerChordBlocker ChordBlocker(InputAction chordAction) => new() { RuntimeChordAction = chordAction };
 }
