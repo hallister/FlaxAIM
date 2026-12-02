@@ -36,15 +36,23 @@ public class TriggerChord : InputTrigger
 
     public override EnhancedInputActionState UpdateState(InputProcessor input, InputAction action, float deltaTime, float magnitude)
     {
+        if (ResolvedChordAction == null) return EnhancedInputActionState.None;
+        return IsChordActive(input) ? EnhancedInputActionState.Triggered : EnhancedInputActionState.None;
+    }
+
+    /// <summary>
+    /// Whether the chord action is active this frame, as <see cref="RequiredChordState"/> asks: triggered, or also ongoing
+    /// when it accepts Started or Ongoing. False with no chord action.
+    /// </summary>
+    protected bool IsChordActive(InputProcessor input)
+    {
         var chord = ResolvedChordAction;
-        if (chord == null) return EnhancedInputActionState.None;
+        if (chord == null) return false;
 
         var chordState = input.GetActionState(chord);
         var acceptsOngoing = RequiredChordState is EnhancedInputActionState.Started or EnhancedInputActionState.Ongoing;
 
-        var satisfied = chordState == EnhancedInputActionState.Triggered
-                        || (acceptsOngoing && chordState == EnhancedInputActionState.Ongoing);
-
-        return satisfied ? EnhancedInputActionState.Triggered : EnhancedInputActionState.None;
+        return chordState == EnhancedInputActionState.Triggered
+               || (acceptsOngoing && chordState == EnhancedInputActionState.Ongoing);
     }
 }

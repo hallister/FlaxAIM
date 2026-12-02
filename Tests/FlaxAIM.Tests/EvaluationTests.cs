@@ -360,6 +360,43 @@ public class EvaluationTests : InputTestBase
         Tick();
         Assert.That(Input.GetActionState(build), Is.EqualTo(S.None), "Blocked while Ctrl is held");
         Assert.That(Input.GetActionState(save), Is.EqualTo(S.Triggered), "Ctrl+B saves");
+
+        // Releasing Ctrl with B still held: the blocker stops blocking, so B builds again
+        Devices.Release(KeyboardKeys.Control);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.Triggered), "B held on after Ctrl is let go builds");
+        Assert.That(Input.GetActionState(save), Is.EqualTo(S.None), "and no longer saves");
+    }
+
+    [Test]
+    public void ChordBlocker_WithCtrlFirst_AndAPressedTrigger_IgnoresCtrlsRelease()
+    {
+        var ctrl = Action("Ctrl");
+        var build = Action("Build");
+        var save = Action("Save");
+        // The usual order: Ctrl down, then B. With a Pressed trigger beside the blocker, letting Ctrl go first with B
+        // still held doesn't build either, since B wasn't pressed again
+        Input.AddInputContext(Context("Gameplay",
+            Map(build, Key(KeyboardKeys.B, ChordBlocker(ctrl), new TriggerPressed())),
+            Map(save, Key(KeyboardKeys.B, Chord(ctrl))),
+            Map(ctrl, Key(KeyboardKeys.Control))));
+
+        Devices.Press(KeyboardKeys.Control);
+        Tick();
+        Devices.Press(KeyboardKeys.B);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.None), "Ctrl held, then B: no build");
+        Assert.That(Input.GetActionState(save), Is.EqualTo(S.Triggered), "Ctrl held, then B: saves");
+
+        Devices.Release(KeyboardKeys.Control);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.None), "Letting Ctrl go with B held doesn't build");
+
+        Devices.ReleaseAll();
+        Tick();
+        Devices.Press(KeyboardKeys.B);
+        Tick();
+        Assert.That(Input.GetActionState(build), Is.EqualTo(S.Triggered), "A fresh B press builds");
     }
 
     [Test]
